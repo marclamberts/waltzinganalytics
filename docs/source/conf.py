@@ -3,16 +3,17 @@ from __future__ import annotations
 import os
 import sys
 
-sys.path.insert(0, os.path.abspath("../../src"))
+sys.path.insert(0, os.path.abspath("../../packages/wa-setpieces/src"))
+sys.path.insert(0, os.path.abspath("../../packages/wa-goalkeeping/src"))
 
-project = "wa-setpieces"
+project = "Waltzing Analytics"
 copyright = "2026, Waltzing Analytics"
 author = "Waltzing Analytics"
 
 try:
     from wa_setpieces import __version__ as release
 except ImportError:
-    release = "0.1.0"
+    release = "1.0.0"
 version = release
 
 extensions = [
@@ -52,8 +53,8 @@ import matplotlib
 matplotlib.rcParams["savefig.dpi"] = 200
 
 sphinx_gallery_conf = {
-    "examples_dirs": "../../examples_gallery",
-    "gallery_dirs": "gallery",
+    "examples_dirs": "../../packages/wa-setpieces/examples_gallery",
+    "gallery_dirs": "setpieces/gallery",
     "filename_pattern": r"plot_.*\.py",
     "remove_config_comments": True,
     "download_all_examples": False,
@@ -69,7 +70,7 @@ sphinx_gallery_conf = {
 # the "wy-nav-side" class is this theme's signature, not pydata-sphinx-theme's
 # top-navbar layout this project used before). ----------------------------
 html_theme = "sphinx_rtd_theme"
-html_title = "wa-setpieces"
+html_title = "Waltzing Analytics"
 html_static_path = ["_static"]
 html_css_files = ["custom.css"]
 

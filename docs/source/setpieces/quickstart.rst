@@ -76,7 +76,7 @@ coordinates for one set-piece type; :func:`~wa_setpieces.viz.plots.plot_delivery
    corners = delivery_locations(events, "corner")
    fig, ax = plot_delivery_map(corners, title="Corner deliveries")
 
-.. image:: _static/hero_corners.png
+.. image:: ../_static/hero_corners.png
    :alt: Corner delivery map drawn with mplsoccer
    :align: center
    :width: 560px

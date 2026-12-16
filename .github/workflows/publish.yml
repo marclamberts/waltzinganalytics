@@ -1,20 +1,11 @@
 name: Publish to PyPI
 
 # Trusted publishing (PEP 740 / PyPI OIDC): no API token is stored in this
-# repo. PyPI exchanges a short-lived GitHub Actions OIDC token for upload
-# rights at publish time -- see the one-time setup this workflow requires:
-# https://docs.pypi.org/trusted-publishers/
-#
-# One-time setup (only a PyPI project owner can do this):
-#   1. On PyPI, go to https://pypi.org/manage/account/publishing/
-#   2. Add a pending trusted publisher:
-#        PyPI project name: wa-setpieces
-#        Owner:             marclamberts
-#        Repository name:   waltzinganalytics
-#        Workflow name:     publish.yml
-#        Environment name:  pypi
-#   3. Push a GitHub Release (or a v* tag) -- this workflow builds and
-#      publishes automatically. No secrets to create or rotate.
+# repo. Configure pending trusted publishers on PyPI for both:
+#   - wa-setpieces
+#   - wa-goalkeeping
+# with Owner: marclamberts, Repository: waltzinganalytics,
+# Workflow: publish.yml, Environment: pypi.
 
 on:
   release:
@@ -22,7 +13,19 @@ on:
   push:
     tags:
       - "v*"
-  workflow_dispatch: {}
+      - "setpieces-v*"
+      - "goalkeeping-v*"
+  workflow_dispatch:
+    inputs:
+      package:
+        description: "Package to publish (all, wa-setpieces, or wa-goalkeeping)"
+        required: false
+        default: "all"
+        type: choice
+        options:
+          - all
+          - wa-setpieces
+          - wa-goalkeeping
 
 jobs:
   build:
@@ -33,7 +36,21 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install build
-      - run: python -m build
+      - name: Build packages
+        run: |
+          PKG="${{ github.event.inputs.package || 'all' }}"
+          if [[ "${{ github.ref }}" == refs/tags/goalkeeping-v* ]]; then
+            PKG="wa-goalkeeping"
+          elif [[ "${{ github.ref }}" == refs/tags/setpieces-v* ]]; then
+            PKG="wa-setpieces"
+          fi
+          mkdir -p dist
+          if [[ "$PKG" == "all" || "$PKG" == "wa-setpieces" ]]; then
+            python -m build packages/wa-setpieces --outdir dist
+          fi
+          if [[ "$PKG" == "all" || "$PKG" == "wa-goalkeeping" ]]; then
+            python -m build packages/wa-goalkeeping --outdir dist
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: dist
@@ -44,7 +61,6 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: pypi
-      url: https://pypi.org/p/wa-setpieces
     permissions:
       id-token: write  # required for OIDC trusted publishing
     steps:

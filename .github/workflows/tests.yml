@@ -6,7 +6,7 @@ on:
   pull_request:
 
 jobs:
-  test:
+  test-setpieces:
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -16,11 +16,27 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-      - run: pip install -e ".[dev,viz,ml,convert,xlsx]"
-      - run: pytest --cov=wa_setpieces --cov-report=term-missing
-      - run: python -m build
-      - run: pip install --force-reinstall --no-deps dist/*.whl
+      - run: pip install -e "packages/wa-setpieces[dev,viz,ml,convert,xlsx]"
+      - run: pytest packages/wa-setpieces/tests --cov=wa_setpieces --cov-report=term-missing
+      - run: python -m build packages/wa-setpieces
+      - run: pip install --force-reinstall --no-deps packages/wa-setpieces/dist/*.whl
       - run: python -c "import wa_setpieces; print(wa_setpieces.__version__)"
+
+  test-goalkeeping:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -e "packages/wa-goalkeeping[dev]"
+      - run: pytest packages/wa-goalkeeping/tests --cov=wa_goalkeeping --cov-report=term-missing
+      - run: python -m build packages/wa-goalkeeping
+      - run: pip install --force-reinstall --no-deps packages/wa-goalkeeping/dist/*.whl
+      - run: python -c "import wa_goalkeeping; print(wa_goalkeeping.__version__)"
 
   lint:
     runs-on: ubuntu-latest
@@ -30,4 +46,4 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install ruff
-      - run: ruff check src tests
+      - run: ruff check packages/wa-setpieces/src packages/wa-setpieces/tests packages/wa-goalkeeping/src packages/wa-goalkeeping/tests
