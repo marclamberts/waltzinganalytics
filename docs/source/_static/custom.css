@@ -56,19 +56,42 @@
   background-color: var(--wa-navy);
 }
 
-.wy-menu-vertical li.current a {
-  color: var(--wa-cream);
-  border-color: var(--wa-hairline);
+.wy-menu-vertical li.current a,
+.wy-menu-vertical li.current > a,
+.wy-menu-vertical li.on a,
+.wy-menu-vertical li.toctree-l1.current > a,
+.wy-menu-vertical li.toctree-l2.current > a,
+.wy-menu-vertical li.toctree-l3.current > a,
+.wy-menu-vertical li.toctree-l4.current > a {
+  background-color: var(--wa-navy) !important;
+  color: var(--wa-cream) !important;
+  border-color: var(--wa-hairline) !important;
 }
 
 .wy-menu-vertical li.toctree-l1.current > a,
-.wy-menu-vertical li.toctree-l2.current > a {
-  border-left: 3px solid var(--wa-coral);
+.wy-menu-vertical li.toctree-l2.current > a,
+.wy-menu-vertical li.toctree-l3.current > a {
+  border-left: 3px solid var(--wa-coral) !important;
 }
 
-.wy-menu-vertical li.on a,
-.wy-menu-vertical li.current > a {
-  color: var(--wa-cream);
+.wy-menu-vertical li.toctree-l2 a,
+.wy-menu-vertical li.toctree-l3 a,
+.wy-menu-vertical li.toctree-l4 a {
+  background-color: #162430 !important;
+  color: var(--wa-muted-2) !important;
+  border-color: var(--wa-hairline) !important;
+}
+
+.wy-menu-vertical li.toctree-l2 a:hover,
+.wy-menu-vertical li.toctree-l3 a:hover,
+.wy-menu-vertical li.toctree-l4 a:hover,
+.wy-menu-vertical li.current > a:hover {
+  background-color: #213445 !important;
+  color: var(--wa-cream) !important;
+}
+
+.wy-menu-vertical li span.toctree-expand {
+  color: var(--wa-coral) !important;
 }
 
 /* Mobile top bar */

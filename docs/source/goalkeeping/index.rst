@@ -1,6 +1,17 @@
 wa-goalkeeping
 ==============
 
+.. toctree::
+   :maxdepth: 2
+   :caption: wa-goalkeeping
+   :hidden:
+
+   installation
+   quickstart
+   models
+   scouting
+   cli_and_visuals
+
 .. note::
 
    This package is under active development. Feedback, bug reports, or
@@ -62,14 +73,3 @@ Install
 .. code-block:: bash
 
    pip install wa-goalkeeping
-
-.. toctree::
-   :maxdepth: 2
-   :caption: wa-goalkeeping
-   :hidden:
-
-   installation
-   quickstart
-   models
-   scouting
-   cli_and_visuals

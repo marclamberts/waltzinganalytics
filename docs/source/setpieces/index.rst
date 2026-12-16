@@ -1,6 +1,22 @@
 wa-setpieces
 ============
 
+.. toctree::
+   :maxdepth: 2
+   :caption: wa-setpieces
+   :hidden:
+
+   installation
+   quickstart
+   categories
+   value_models
+   by_metric
+   by_phase
+   by_routine
+   by_report
+   gallery/index
+   changelog
+
 .. note::
 
    This package is a **work in progress** -- updates will keep coming
@@ -91,19 +107,3 @@ Install
    pip install "wa-setpieces[viz]"   # + matplotlib/mplsoccer for the plotting helpers
 
 See :doc:`installation` for the full set of optional extras.
-
-.. toctree::
-   :maxdepth: 2
-   :caption: wa-setpieces
-   :hidden:
-
-   installation
-   quickstart
-   categories
-   value_models
-   by_metric
-   by_phase
-   by_routine
-   by_report
-   gallery/index
-   changelog

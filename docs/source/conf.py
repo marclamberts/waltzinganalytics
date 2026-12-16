@@ -79,7 +79,7 @@ html_theme_options = {
     "sticky_navigation": True,
     "navigation_depth": 4,
     "includehidden": True,
-    "titles_only": False,
+    "titles_only": True,
     "prev_next_buttons_location": "bottom",
     "style_external_links": True,
     # Waltzing Analytics navy, not this theme's default teal -- see custom.css
