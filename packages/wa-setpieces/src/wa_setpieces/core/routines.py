@@ -204,7 +204,10 @@ def restart_routines(
     for match_id, frame in events.groupby("matchId", sort=False):
         detail = _restart_routines_single(frame.drop(columns="matchId"), set_piece_type, retention_window_seconds=retention_window_seconds)
         detail.insert(0, "matchId", match_id)
-        frames.append(detail)
+        if not detail.empty:
+            # Empty per-match frames (a match without this restart type) are
+            # all-object dtype and would upcast bool/int columns on concat.
+            frames.append(detail)
     return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
 
 
@@ -296,9 +299,15 @@ def routine_summary(events: pd.DataFrame, set_piece_type: str, **kwargs) -> pd.D
     detail = restart_routines(events, set_piece_type, **kwargs)
     if detail.empty:
         return pd.DataFrame(columns=["contestantId", "routine_type", "attempts"])
+    detail = detail.assign(
+        successful=pd.to_numeric(detail["successful"], errors="coerce").astype(float),
+        # retained is pd.NA for penalties (no retention concept): keep it NaN
+        # rather than summing to a misleading 0.
+        retained=pd.to_numeric(detail["retained"], errors="coerce").astype(float),
+    )
     out = detail.groupby(["contestantId", "routine_type"], as_index=False).agg(
         attempts=("eventId", "count"), successful=("successful", "sum"),
-        retained=("retained", "sum"), shots=("shots", "sum"), goals=("goals", "sum"),
+        retained=("retained", lambda s: s.sum(min_count=1)), shots=("shots", "sum"), goals=("goals", "sum"),
         avg_distance=("distance", "mean"), avg_progression=("progression", "mean"),
     )
     team_total = out.groupby("contestantId")["attempts"].transform("sum")

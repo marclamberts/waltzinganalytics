@@ -1,6 +1,37 @@
 Changelog
 =========
 
+1.0.1
+-----
+
+Bug fix: ``run_workflow`` (and so the MCP ``setpieces_team_ratings`` tool)
+crashed on season data from ``load_matches(..., type="season")``, the exact
+input its own docstring recommends for meaningful ratings. Three steps
+assumed one match: second-phase detection ("expected exactly 2 teams"),
+retention (look-ahead by ``periodId``, which repeats every match) and the
+aerial-duel summary. Each now splits by ``matchId`` and combines the
+results, following the existing ``delivery_outcomes`` pattern.
+
+- ``second_phases`` and ``retention_detail`` process each ``matchId``
+  independently and add a leading ``matchId`` column when the input has
+  one. ``second_phase_summary``, ``retention_rate``, ``set_piece_report``
+  and ``team_rating`` work on season frames as a result.
+- ``aerial_duel_summary`` summarises per match and sums counts across
+  matches (also fixes ``opponent_scouting_report_html`` on season data).
+- ``shot_value`` features key corner second-phase shots on
+  ``(matchId, contestantId, eventId)`` for multi-match input, so eventIds
+  can no longer collide across matches.
+- ``retention_detail`` no longer raises on multi-match frames; the
+  regression test now checks that the look-ahead never crosses a match.
+- ``restart_routines`` skips empty per-match frames before concatenating
+  (they upcast ``successful`` to ``object``, so ``routine_summary`` raised
+  "Expected numeric dtype" on season penalties), and ``routine_summary``
+  leaves penalty ``retention_rate`` as NaN instead of a misleading 0.
+- New multi-match tests for phases, retention, routines and
+  ``run_workflow``. Verified on a 142-match Eredivisie Opta season: all six
+  set-piece types run, and corner team ratings match a per-match reference
+  run exactly. 388 tests passing.
+
 1.0.0
 -----
 

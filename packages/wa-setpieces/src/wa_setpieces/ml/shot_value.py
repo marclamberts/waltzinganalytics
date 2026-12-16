@@ -298,15 +298,16 @@ def build_shot_features(events: pd.DataFrame) -> pd.DataFrame:
     if linked.empty:
         return pd.DataFrame(columns=feature_columns)
 
-    # Keyed by (contestantId, eventId) -- eventId is only unique within one
-    # team's own stream *per match* (see chains.py's module docstring), but
-    # second_phases() itself requires exactly two contestants in `events`
-    # and doesn't carry matchId in its output, so this stays a 2-tuple.
+    # Keyed by (contestantId, eventId) -- or (matchId, contestantId, eventId)
+    # when the input spans multiple matches, since eventId is only unique
+    # within one team's own stream *per match* (see chains.py's module
+    # docstring). second_phases() splits by matchId and carries it through.
     second_phase_keys = set()
     sp = second_phases(events, "corner")
     for _, row in sp.iterrows():
         if row["second_phase_shot"] and pd.notna(row["second_phase_event_id"]):
-            second_phase_keys.add((row["contestant_id"], int(row["second_phase_event_id"])))
+            key = (row["contestant_id"], int(row["second_phase_event_id"]))
+            second_phase_keys.add((row["matchId"], *key) if has_match_id else key)
 
     # Indexed by (contestantId, eventId) -- or (matchId, contestantId,
     # eventId) when the input spans multiple matches, since eventId resets
@@ -330,7 +331,7 @@ def build_shot_features(events: pd.DataFrame) -> pd.DataFrame:
         assisted = _qualifier_flag(raw_event, c.QUALIFIER_ASSIST)
 
         set_piece_type = shot["set_piece_type"]
-        is_corner_second_phase = sp_key in second_phase_keys
+        is_corner_second_phase = raw_key in second_phase_keys
 
         placement = _goal_placement(raw_event)
 

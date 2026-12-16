@@ -201,16 +201,50 @@ def second_phases(
 ) -> pd.DataFrame:
     """Classify second phases for every delivery of one set-piece type.
 
+    Match-safe: when ``matchId`` is present each match is classified
+    independently. :func:`classify_phase` walks the event stream by position
+    and needs exactly two teams, so a season-combined frame (e.g. from
+    :func:`~wa_setpieces.core.loader.load_matches` with ``type="season"``)
+    is split per match first and the results are concatenated.
+
     Args:
         set_piece_type: ``"corner"`` or ``"free_kick"``.
 
     Returns:
-        One row per delivery with columns matching :class:`PhaseResult`.
+        One row per delivery with columns matching :class:`PhaseResult`,
+        plus a leading ``matchId`` column when the input carries one.
     """
     if set_piece_type not in _EXTRACTORS:
         raise ValueError(
             f"set_piece_type must be one of {sorted(_EXTRACTORS)}, got {set_piece_type!r}"
         )
+    kwargs = dict(
+        clear_safe_x=clear_safe_x,
+        max_gap_seconds=max_gap_seconds,
+        max_total_seconds=max_total_seconds,
+        max_events=max_events,
+    )
+    if "matchId" not in events.columns:
+        return _second_phases_single(events, set_piece_type, **kwargs)
+    frames = []
+    for match_id, frame in events.groupby("matchId", sort=False):
+        phases = _second_phases_single(frame.drop(columns="matchId"), set_piece_type, **kwargs)
+        phases.insert(0, "matchId", match_id)
+        frames.append(phases)
+    if not frames:
+        return pd.DataFrame(columns=["matchId", *PhaseResult.__annotations__])
+    return pd.concat(frames, ignore_index=True)
+
+
+def _second_phases_single(
+    events: pd.DataFrame,
+    set_piece_type: str,
+    clear_safe_x: float,
+    max_gap_seconds: float,
+    max_total_seconds: float,
+    max_events: int,
+) -> pd.DataFrame:
+    """:func:`second_phases` for one match's events."""
     deliveries = _EXTRACTORS[set_piece_type](events)
     records = []
     for _, delivery_row in deliveries.iterrows():

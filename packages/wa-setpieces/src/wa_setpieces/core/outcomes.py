@@ -299,8 +299,10 @@ def aerial_duel_summary(events: pd.DataFrame, set_piece_type: str, **kwargs) -> 
     won it (from the raw Opta Aerial event's own outcome -- see
     :func:`classify_delivery_outcome`). Both teams contest every aerial
     duel, so both are credited an "involved" duel regardless of which one
-    took the delivery. Requires exactly two contestants in ``events`` (same
-    single-match assumption :func:`classify_phase` already makes).
+    took the delivery. Each match must have exactly two contestants (same
+    single-match assumption :func:`classify_phase` makes); when ``matchId``
+    is present each match is summarised independently and the counts are
+    summed across matches, so a season-combined frame works too.
 
     Returns:
         Two DataFrames, ``(team_summary, player_summary)``:
@@ -311,6 +313,41 @@ def aerial_duel_summary(events: pd.DataFrame, set_piece_type: str, **kwargs) -> 
           identifies the winning team but not the winning player, since
           only the loser's own event is what's being read)
     """
+    if "matchId" not in events.columns:
+        return _aerial_duel_summary_single(events, set_piece_type, **kwargs)
+    team_frames, player_frames = [], []
+    for _, frame in events.groupby("matchId", sort=False):
+        team, player = _aerial_duel_summary_single(frame.drop(columns="matchId"), set_piece_type, **kwargs)
+        team_frames.append(team)
+        player_frames.append(player)
+    team_frames = [f for f in team_frames if not f.empty]
+    player_frames = [f for f in player_frames if not f.empty]
+    team_summary = pd.DataFrame(columns=["contestantId", "duels_involved", "duels_won", "win_rate"])
+    player_summary = pd.DataFrame(columns=["playerId", "playerName", "contestantId", "duels_won"])
+    if team_frames:
+        team_summary = (
+            pd.concat(team_frames, ignore_index=True)
+            .groupby("contestantId", as_index=False, sort=False)[["duels_involved", "duels_won"]]
+            .sum()
+        )
+        team_summary["duels_involved"] = team_summary["duels_involved"].astype(int)
+        team_summary["duels_won"] = team_summary["duels_won"].astype(int)
+        team_summary["win_rate"] = (team_summary["duels_won"] / team_summary["duels_involved"]).round(3)
+    if player_frames:
+        player_summary = (
+            pd.concat(player_frames, ignore_index=True)
+            .groupby(["playerId", "playerName", "contestantId"], as_index=False, sort=False)["duels_won"]
+            .sum()
+            .sort_values("duels_won", ascending=False, kind="stable")
+            .reset_index(drop=True)
+        )
+    return team_summary, player_summary
+
+
+def _aerial_duel_summary_single(
+    events: pd.DataFrame, set_piece_type: str, **kwargs
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """:func:`aerial_duel_summary` for one match's events."""
     teams = [t for t in events["contestantId"].dropna().unique()]
     if len(teams) != 2:
         raise ValueError(f"aerial_duel_summary needs exactly 2 teams in events, found {len(teams)}")

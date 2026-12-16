@@ -1,5 +1,6 @@
 from pathlib import Path
 
+import pandas as pd
 import pytest
 
 from wa_setpieces import load_events
@@ -111,3 +112,22 @@ def test_second_phases_rejects_wrong_team_count():
     ])
     with pytest.raises(ValueError, match="expected exactly 2 teams"):
         second_phases(three_teams, "corner")
+
+
+def test_second_phases_splits_multi_match_frames(events):
+    # Regression test: classify_phase needs exactly two teams, so a
+    # season-combined frame (four teams here) used to raise
+    # "expected exactly 2 teams". It is now split per matchId.
+    other = events.copy()
+    other["contestantId"] = other["contestantId"].astype(str) + "_x"
+    combined = pd.concat(
+        [events.assign(matchId="m1"), other.assign(matchId="m2")], ignore_index=True
+    )
+    single = second_phases(events, "corner")
+    multi = second_phases(combined, "corner")
+    assert list(multi.columns) == ["matchId", *single.columns]
+    assert len(multi) == 2 * len(single)
+    part = multi.loc[multi["matchId"] == "m1"].drop(columns="matchId").reset_index(drop=True)
+    pd.testing.assert_frame_equal(part, single)
+    summary = second_phase_summary(combined, "corner")
+    assert summary["contestantId"].nunique() == 4

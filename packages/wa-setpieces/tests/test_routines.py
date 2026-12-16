@@ -246,3 +246,22 @@ def test_long_throw_second_phases_stays_within_match_boundaries():
     assert row["direct_shot"] == False  # noqa: E712
     assert row["direct_shot_is_goal"] == False  # noqa: E712
     assert row["first_contact_event_id"] is None
+
+
+def test_routine_summary_season_frame_with_empty_matches(events):
+    # Regression test: restart_routines concatenated per-match frames
+    # including empty ones (a match with no restart of this type), which are
+    # all-object dtype and upcast `successful` to object, so routine_summary's
+    # .round() raised "Expected numeric dtype". Seen on penalties over a
+    # full Eredivisie season.
+    from wa_setpieces.core.routines import restart_routines, routine_summary
+
+    empty_match = events.loc[events["typeId"] == -1].assign(matchId="m0")
+    combined = pd.concat(
+        [empty_match, events.assign(matchId="m1"), events.assign(matchId="m2")],
+        ignore_index=True,
+    )
+    detail = restart_routines(combined, "corner")
+    assert pd.api.types.is_bool_dtype(detail["successful"])
+    summary = routine_summary(combined, "corner")
+    assert summary["success_rate"].between(0, 1).all()

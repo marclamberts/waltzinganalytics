@@ -46,14 +46,12 @@ def test_retention_rate_between_zero_and_one(events):
     assert (rates["retained"] <= rates["deliveries"]).all()
 
 
-def test_retention_rejects_multi_match_frames():
+def test_retention_splits_multi_match_frames():
     # Regression test: _retained looks ahead by periodId alone, which
-    # repeats every match, so a season-combined frame can pick up an
-    # unrelated later match's event as if it followed this match's
-    # delivery. Without a guard, team A's only throw-in below (with no
-    # real follow-up event in its own match) picks up team B's kickoff
-    # from an unrelated later match 4s afterward and is misreported as
-    # lost possession, when the correct answer is "no signal" (None/True).
+    # repeats every match, so a season-combined frame must be split per
+    # match. Team A's only throw-in below has no follow-up event in its own
+    # match; if the look-ahead leaked into m2 it would pick up team B's
+    # kickoff 4s later and misreport the throw-in as lost possession.
     events = pd.DataFrame(
         [
             dict(
@@ -68,5 +66,23 @@ def test_retention_rejects_multi_match_frames():
             ),
         ]
     )
-    with pytest.raises(ValueError):
-        retention_detail(events, "throw_in")
+    detail = retention_detail(events, "throw_in")
+    assert list(detail["matchId"]) == ["m1"]
+    assert detail.iloc[0]["retained"] in (None, True)
+
+
+def test_retention_multi_match_equals_per_match(events):
+    combined = pd.concat(
+        [events.assign(matchId="m1"), events.assign(matchId="m2")], ignore_index=True
+    )
+    single = retention_detail(events, "throw_in")
+    multi = retention_detail(combined, "throw_in")
+    assert list(multi.columns) == ["matchId", *single.columns]
+    for match_id in ("m1", "m2"):
+        part = multi.loc[multi["matchId"] == match_id].drop(columns="matchId").reset_index(drop=True)
+        pd.testing.assert_frame_equal(part, single)
+    rates = retention_rate(combined, "throw_in")
+    single_rates = retention_rate(events, "throw_in")
+    merged = rates.merge(single_rates, on="contestantId", suffixes=("_multi", "_single"))
+    assert (merged["deliveries_multi"] == 2 * merged["deliveries_single"]).all()
+    assert (merged["retention_rate_multi"] == merged["retention_rate_single"]).all()

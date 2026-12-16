@@ -134,3 +134,21 @@ def test_run_workflow_team_rating_matches_direct_rating_call(events, model):
     result = run_workflow(events, "corner", model=model)
     direct = team_rating(result.report)
     assert result.team_rating.equals(direct)
+
+
+@pytest.mark.parametrize("set_piece_type", ["corner", "free_kick", "throw_in"])
+def test_run_workflow_accepts_season_frames(events, set_piece_type):
+    # Regression test: run_workflow on a season-combined frame (what
+    # load_matches(type="season") returns) raised in second_phases and
+    # retention_detail, which assumed one match. Two copies of the sample
+    # match with distinct teams must rate four teams.
+    other = events.copy()
+    other["contestantId"] = other["contestantId"].astype(str) + "_x"
+    combined = pd.concat(
+        [events.assign(matchId="m1"), other.assign(matchId="m2")], ignore_index=True
+    )
+    result = run_workflow(combined, set_piece_type)
+    assert result.team_rating["contestantId"].nunique() == 4
+    assert result.retention["matchId"].nunique() == 2
+    if set_piece_type in ("corner", "free_kick"):
+        assert set(result.second_phases["matchId"]) == {"m1", "m2"}

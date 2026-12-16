@@ -48,6 +48,12 @@ def retention_detail(
 ) -> pd.DataFrame:
     """Per-delivery retention flag for one set-piece type.
 
+    Match-safe: when ``matchId`` is present each match is processed
+    independently. The look-ahead is scoped by ``periodId``, which repeats
+    every match, so a season-combined frame is split per match first and the
+    results are concatenated; a delivery can never pick up an event from
+    another match.
+
     Args:
         set_piece_type: one of ``"kick_off"``, ``"free_kick"``, ``"corner"``,
             ``"throw_in"``, ``"goal_kick"`` (penalties are a shot, not a
@@ -58,18 +64,30 @@ def retention_detail(
     Returns:
         One row per delivery: eventId, contestantId, playerId, playerName,
         outcome (raw pass success), retained (bool or None if the period
-        ended before the window closed).
+        ended before the window closed), plus a leading ``matchId`` column
+        when the input carries one.
     """
     if set_piece_type == "penalty":
         raise ValueError("retention is not meaningful for penalties")
-    if "matchId" in events.columns and events["matchId"].nunique() > 1:
-        raise ValueError(
-            "retention_detail assumes a single chronologically-ordered match "
-            "(it looks ahead by periodId, which repeats every match), but "
-            "events spans multiple matchId values. Run it per match -- e.g. "
-            "SeasonDataset.iter_matches(), or restart_routines() which "
-            "already does this -- and combine the results afterward."
-        )
+    if "matchId" not in events.columns:
+        return _retention_detail_single(events, set_piece_type, window_seconds)
+    frames = []
+    for match_id, frame in events.groupby("matchId", sort=False):
+        detail = _retention_detail_single(frame.drop(columns="matchId"), set_piece_type, window_seconds)
+        detail.insert(0, "matchId", match_id)
+        frames.append(detail)
+    if not frames:
+        return pd.DataFrame(columns=["matchId", *_DETAIL_COLUMNS])
+    return pd.concat(frames, ignore_index=True)
+
+
+_DETAIL_COLUMNS = ["eventId", "contestantId", "playerId", "playerName", "outcome", "retained"]
+
+
+def _retention_detail_single(
+    events: pd.DataFrame, set_piece_type: str, window_seconds: float
+) -> pd.DataFrame:
+    """:func:`retention_detail` for one match's events."""
     tagged = tag_set_pieces(events)
     deliveries = tagged.loc[tagged["set_piece_type"] == set_piece_type]
 
@@ -85,10 +103,7 @@ def retention_detail(
                 "retained": _retained(tagged, row, window_seconds),
             }
         )
-    return pd.DataFrame.from_records(
-        records,
-        columns=["eventId", "contestantId", "playerId", "playerName", "outcome", "retained"],
-    )
+    return pd.DataFrame.from_records(records, columns=_DETAIL_COLUMNS)
 
 
 def retention_rate(
