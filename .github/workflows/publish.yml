@@ -1,11 +1,11 @@
 name: Publish to PyPI
 
 # Trusted publishing (PEP 740 / PyPI OIDC): no API token is stored in this
-# repo. Configure trusted publishers on PyPI for both:
-#   - wa-setpieces
-#   - wa-goalkeeping
-# with Owner: marclamberts, Repository: waltzinganalytics,
-# Workflow: publish.yml, Environment: pypi.
+# repo. Configure trusted publishers on PyPI with Owner: marclamberts,
+# Repository: waltzinganalytics, Workflow: publish.yml, and a distinct
+# Environment per package so PyPI mints the right project-scoped token:
+#   - wa-setpieces   -> Environment: pypi
+#   - wa-goalkeeping -> Environment: pypi-goalkeeping
 #
 # Each package must be published by its own gh-action-pypi-publish job/step
 # because PyPI mints a project-scoped OIDC token per upload invocation.
@@ -91,7 +91,7 @@ jobs:
     if: needs.build.outputs.publish_goalkeeping == 'true'
     runs-on: ubuntu-latest
     environment:
-      name: pypi
+      name: pypi-goalkeeping
       url: https://pypi.org/p/wa-goalkeeping
     permissions:
       id-token: write  # required for OIDC trusted publishing
