@@ -113,13 +113,13 @@ from ..core import constants as c
 # core.placement, shared with core.penalties -- re-exported here for
 # backward compatibility.
 from ..core.placement import (
-    GOAL_HEIGHT_QUALIFIER_MAX,
+    GOAL_HEIGHT_QUALIFIER_MAX,  # noqa: F401
     GOAL_WIDTH_M,
-    GOAL_Y_HIGH,
-    GOAL_Y_LOW,
-    PITCH_WIDTH_M,
-    QUALIFIER_GOAL_MOUTH_Y,
-    QUALIFIER_GOAL_MOUTH_Z,
+    GOAL_Y_HIGH,  # noqa: F401
+    GOAL_Y_LOW,  # noqa: F401
+    PITCH_WIDTH_M,  # noqa: F401
+    QUALIFIER_GOAL_MOUTH_Y,  # noqa: F401
+    QUALIFIER_GOAL_MOUTH_Z,  # noqa: F401
     goal_placement as _goal_placement,
 )
 

@@ -19,7 +19,6 @@ import pandas as pd
 from sklearn.compose import ColumnTransformer
 from sklearn.ensemble import HistGradientBoostingClassifier, HistGradientBoostingRegressor
 from sklearn.impute import SimpleImputer
-from sklearn.linear_model import LogisticRegression, Ridge
 from sklearn.metrics import log_loss, roc_auc_score
 from sklearn.model_selection import GroupKFold
 from sklearn.pipeline import Pipeline
@@ -362,7 +361,6 @@ def compute_all_advanced_gk_models(
     cr_df = pd.DataFrame(cross_rows)
     c_num = ["start_x", "start_y", "end_x", "end_y", "end_dist_goal", "end_centrality", "cross_len", "is_high"]
     c_cat = ["cross_ctx"]
-    stay_df = cr_df[cr_df["intervened"] == 0]
     come_df = cr_df[cr_df["intervened"] == 1]
 
     # Train counterfactual models on stay vs come
@@ -407,7 +405,6 @@ def compute_all_advanced_gk_models(
     # --- Fit Model 1b: Sweep xPrevent ---
     sw_df = pd.DataFrame(sweep_rows)
     s_num = ["start_x", "end_x", "end_y", "end_dist_goal", "end_centrality", "is_through_ball", "is_long_ball"]
-    sw_non = sw_df[sw_df["swept"] == 0]
     prep_s = ColumnTransformer([("num", SimpleImputer(strategy="median"), s_num)])
     reg_sw = Pipeline([("prep", prep_s), ("reg", HistGradientBoostingRegressor(max_iter=80, max_leaf_nodes=8, min_samples_leaf=30, l2_regularization=3.0, random_state=42))])
     e_no_sweep = np.zeros(len(sw_df), dtype=float)

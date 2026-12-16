@@ -21,6 +21,7 @@ __version__ = "1.0.0"
 
 __all__ = [
     "__version__",
+    "AdvancedEval",
     "ModelEvalResult",
     "ParsedEredivisieData",
     "ScoredEredivisieData",
@@ -28,6 +29,7 @@ __all__ = [
     "add_gk_perspective_columns",
     "build_gk_perspective_table",
     "build_master_scouting_table",
+    "compute_all_advanced_gk_models",
     "export_league_excel",
     "extract_detailed_gk_opta_metrics",
     "extract_gk_spatial_bundles",

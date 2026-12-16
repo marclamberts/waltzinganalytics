@@ -13,7 +13,7 @@ from wa_setpieces import (  # noqa: E402
     load_events,
     set_piece_summary,
 )
-from wa_setpieces.core.outcomes import OUTCOME_CATEGORIES, delivery_outcomes  # noqa: E402
+from wa_setpieces.core.outcomes import delivery_outcomes  # noqa: E402
 from wa_setpieces.core.phases import second_phases  # noqa: E402
 from wa_setpieces.core.report import corner_report  # noqa: E402
 from wa_setpieces.core.xt import XTModel, set_piece_delivery_xt  # noqa: E402
@@ -382,8 +382,6 @@ def test_plot_routine_clusters_returns_fig_and_ax(events):
 
 
 def test_plot_routine_clusters_handles_all_unclustered():
-    from wa_setpieces.core.routines import cluster_routines
-
     pytest.importorskip("sklearn")
     empty_ish = pd.DataFrame(
         {"eventId": [1], "x": [99.0], "y": [50.0], "end_x": [90.0], "end_y": [50.0], "cluster": [-1], "cluster_label": [pd.NA]}

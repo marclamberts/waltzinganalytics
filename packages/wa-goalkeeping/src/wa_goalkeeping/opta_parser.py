@@ -317,7 +317,6 @@ def parse_all_matches(data_dir: str | Path) -> ParsedEredivisieData:
                 is_assisted = int(29 in qm)
                 is_first_touch = int(328 in qm)
                 is_volley = int(108 in qm or 109 in qm)
-                is_following_corner = int(25 in qm)
                 prev_was_through_ball = int(prev_tid == 1 and (4 in prev_qm))
                 prev_was_cross = int(prev_tid == 1 and (2 in prev_qm))
                 prev_was_rebound = int(

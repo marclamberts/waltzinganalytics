@@ -12,19 +12,19 @@ source instead:
 
    git clone https://github.com/marclamberts/waltzinganalytics.git
    cd waltzinganalytics
-   pip install -e .
+   pip install -e packages/wa-setpieces
 
 For the plotting helpers (:mod:`wa_setpieces.viz`, the :ref:`gallery`),
 running the test suite, or building the docs:
 
 .. code-block:: bash
 
-   pip install -e ".[viz]"      # matplotlib, mplsoccer -- pitch plots
-   pip install -e ".[ml]"       # xgboost, scikit-learn, joblib -- shot_value, cluster_routines
-   pip install -e ".[convert]"  # pyarrow -- wa_setpieces.convert.corners
-   pip install -e ".[xlsx]"     # openpyxl -- Excel export via save_table/save_tables
-   pip install -e ".[dev]"      # pytest
-   pip install -e ".[docs]"     # sphinx, sphinx-rtd-theme, sphinx-gallery, viz, ml
+   pip install -e "packages/wa-setpieces[viz]"      # matplotlib, mplsoccer -- pitch plots
+   pip install -e "packages/wa-setpieces[ml]"       # xgboost, scikit-learn, joblib -- shot_value, cluster_routines
+   pip install -e "packages/wa-setpieces[convert]"  # pyarrow -- wa_setpieces.convert.corners
+   pip install -e "packages/wa-setpieces[xlsx]"     # openpyxl -- Excel export via save_table/save_tables
+   pip install -e "packages/wa-setpieces[dev]"      # pytest
+   pip install -e "packages/wa-setpieces[docs]"     # sphinx, sphinx-rtd-theme, sphinx-gallery, viz, ml
 
 Requirements
 ------------

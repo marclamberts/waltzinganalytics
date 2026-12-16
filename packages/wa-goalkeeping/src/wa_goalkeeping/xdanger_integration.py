@@ -3,14 +3,17 @@ in-possession (xPass, xDanger Added, Net Added, Match Rating) metrics from xDang
 """
 from __future__ import annotations
 
+import os
 import subprocess
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-XDANGER_PROJECT_DIR = Path("/Users/marclamberts/Downloads/02 Models & Analytics/xDanger 3.1")
-XDANGER_BIN = "/opt/anaconda3/bin/xdanger"
+XDANGER_PROJECT_DIR = Path(
+    os.environ.get("WA_XDANGER_DIR", "/Users/marclamberts/Downloads/02 Models & Analytics/xDanger 3.1")
+)
+XDANGER_BIN = os.environ.get("WA_XDANGER_BIN", "xdanger")
 
 
 def run_xdanger_for_league(comp: str) -> None:
