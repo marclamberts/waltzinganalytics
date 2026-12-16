@@ -1,11 +1,14 @@
 name: Publish to PyPI
 
 # Trusted publishing (PEP 740 / PyPI OIDC): no API token is stored in this
-# repo. Configure pending trusted publishers on PyPI for both:
+# repo. Configure trusted publishers on PyPI for both:
 #   - wa-setpieces
 #   - wa-goalkeeping
 # with Owner: marclamberts, Repository: waltzinganalytics,
 # Workflow: publish.yml, Environment: pypi.
+#
+# Each package must be published by its own gh-action-pypi-publish job/step
+# because PyPI mints a project-scoped OIDC token per upload invocation.
 
 on:
   release:
@@ -30,13 +33,16 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      publish_setpieces: ${{ steps.plan.outputs.setpieces }}
+      publish_goalkeeping: ${{ steps.plan.outputs.goalkeeping }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
       - run: pip install build
-      - name: Build packages
+      - id: plan
         run: |
           PKG="${{ github.event.inputs.package || 'all' }}"
           if [[ "${{ github.ref }}" == refs/tags/goalkeeping-v* ]]; then
@@ -44,23 +50,30 @@ jobs:
           elif [[ "${{ github.ref }}" == refs/tags/setpieces-v* ]]; then
             PKG="wa-setpieces"
           fi
-          mkdir -p dist
           if [[ "$PKG" == "all" || "$PKG" == "wa-setpieces" ]]; then
-            python -m build packages/wa-setpieces --outdir dist
+            echo "setpieces=true" >> "$GITHUB_OUTPUT"
+            python -m build packages/wa-setpieces --outdir dist/wa-setpieces
+          else
+            echo "setpieces=false" >> "$GITHUB_OUTPUT"
           fi
           if [[ "$PKG" == "all" || "$PKG" == "wa-goalkeeping" ]]; then
-            python -m build packages/wa-goalkeeping --outdir dist
+            echo "goalkeeping=true" >> "$GITHUB_OUTPUT"
+            python -m build packages/wa-goalkeeping --outdir dist/wa-goalkeeping
+          else
+            echo "goalkeeping=false" >> "$GITHUB_OUTPUT"
           fi
       - uses: actions/upload-artifact@v4
         with:
           name: dist
           path: dist/
 
-  publish:
+  publish-setpieces:
     needs: build
+    if: needs.build.outputs.publish_setpieces == 'true'
     runs-on: ubuntu-latest
     environment:
       name: pypi
+      url: https://pypi.org/p/wa-setpieces
     permissions:
       id-token: write  # required for OIDC trusted publishing
     steps:
@@ -69,3 +82,25 @@ jobs:
           name: dist
           path: dist/
       - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist/wa-setpieces
+          skip-existing: true
+
+  publish-goalkeeping:
+    needs: build
+    if: needs.build.outputs.publish_goalkeeping == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/wa-goalkeeping
+    permissions:
+      id-token: write  # required for OIDC trusted publishing
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist/wa-goalkeeping
+          skip-existing: true
