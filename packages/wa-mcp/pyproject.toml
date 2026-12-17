@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wa-mcp"
+version = "1.0.0"
+description = "Unified MCP (Model Context Protocol) server for wa-setpieces and wa-goalkeeping, compatible with Claude, Gemini, and ChatGPT"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Waltzing Analytics" }]
+keywords = ["mcp", "football", "soccer", "set-pieces", "goalkeeper", "sports-analytics"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+]
+dependencies = [
+    "mcp>=2.0",
+    "wa-setpieces>=1.0.0",
+    "wa-goalkeeping>=1.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "ruff>=0.6",
+    "build>=1.2",
+]
+
+[project.scripts]
+wa-mcp = "wa_mcp.server:main"
+
+[project.urls]
+Homepage = "https://github.com/marclamberts/waltzinganalytics"
+Documentation = "https://waltzinganalytics.readthedocs.io"
+Repository = "https://github.com/marclamberts/waltzinganalytics"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "--strict-markers"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["F"]
